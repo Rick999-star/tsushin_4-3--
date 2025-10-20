@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実力テスト 第2回 - 労働基準法</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .correct { border-color: #28a745 !important; }
+        .incorrect { border-color: #dc3545 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-6 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800">実力テスト 第2回</h1>
+        </header>
+
+        <div id="score-display" class="hidden text-center mb-8 bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-indigo-600"></h2>
+        </div>
+
+        <main id="quiz-container" class="space-y-6">
+            <!-- Quiz questions will be injected here -->
+        </main>
+        
+        <div class="mt-10 text-center">
+            <button id="submit-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors">
+                採点する
+            </button>
+        </div>
+
+        <footer class="mt-12 text-center">
+            <a href="index.html" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                トップページに戻る
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            { type: 'multiple-choice', question: "労働基準法第1条に定められている「労働条件の原則」に関する記述として、最も適切なものはどれか。", options: ["労働条件は、労働者が人たるに値する生活を営むための必要を充たすべきものでなければならない。", "労働条件は、常に使用者と労働者が対等の立場で決定すべきである。", "使用者は、労働者の国籍、信条又は社会的身分を理由として、労働条件について差別的取扱いをしてはならない。", "この法律で定める労働条件の基準は最低のものであるから、労働関係の当事者は、この基準を理由として労働条件を低下させてはならない。"], answer: "労働条件は、労働者が人たるに値する生活を営むための必要を充たすべきものでなければならない。" },
+            { type: 'fill-in-the-blank', question: "1日の所定労働時間が7時間の労働者が8時間労働した場合、割増賃金は発生せず、この法定労働時間までの労働は「＿残業」と呼ばれる。", keywords: ["法内"] },
+            { type: 'multiple-choice', question: "減給の制裁に関する規定として、正しいものはどれか。", options: ["1回の減給額が、平均賃金の1日分の半額を超えてはならない。", "減給の総額は、一賃金支払期の賃金総額の2分の1を超えてはならない。", "就業規則に定めがなくても、使用者は自由に減給することができる。", "労働者が同意すれば、上限なく減給することができる。"], answer: "1回の減給額が、平均賃金の1日分の半額を超えてはならない。" },
+            { type: 'multiple-choice', question: "年次有給休暇の計画的付与（計画年休）制度に関する記述として、正しいものはどれか。", options: ["労使協定を結べば、労働者が持つ有給休暇の全日数を、会社が指定した日に取得させることができる。", "労働者個人との合意があれば、労使協定がなくても導入できる。", "付与日数から5日を除いた残りの日数について、労使協定により取得日を割り振ることができる。", "新入社員など、有給休暇がまだ付与されていない労働者にも適用できる。"], answer: "付与日数から5日を除いた残りの日数について、労使協定により取得日を割り振ることができる。" },
+            { type: 'fill-in-the-blank', question: "労働時間、休憩、休日に関する規定の適用が除外される「管理監督者」に該当するかどうかは、役職名ではなく、職務内容や権限、待遇といった＿に基づいて総合的に判断される。", keywords: ["実態"] },
+            { type: 'multiple-choice', question: "労働基準法で定められた「休日」に関する記述として、正しいものはどれか。", options: ["使用者は、労働者に対して毎週少なくとも2回の休日を与えなければならない。", "休日に労働させた場合、代わりの休日（代休）を与える義務がある。", "国民の祝日は、労働基準法上の法定休日にあたる。", "法定休日に労働させた場合、3割5分以上の割増賃金を支払わなければならない。"], answer: "法定休日に労働させた場合、3割5分以上の割増賃金を支払わなければならない。" },
+            { type: 'multiple-choice', question: "労働者が、労働基準法違反の事実を労働基準監督署に申告したことを理由として、使用者がその労働者を解雇した場合、その解雇はどうなるか。", options: ["正当な理由があれば有効である。", "無効であり、使用者は罰則の対象となる。", "解雇は有効だが、使用者は慰謝料を支払わなければならない。", "労働基準監督署の指導に従う必要がある。"], answer: "無効であり、使用者は罰則の対象となる。" },
+            { type: 'fill-in-the-blank', question: "法改正により、賃金請求権の消滅時効は原則5年となったが、当分の間は経過措置として＿年とされている。", keywords: ["3", "三"] },
+            { type: 'multiple-choice', question: "就業規則の作成及び届出義務がある事業場の規模はどれか。", options: ["労働者数にかかわらず、すべての事業場", "常時5人以上の労働者を使用する事業場", "常時10人以上の労働者を使用する事業場", "常時50人以上の労働者を使用する事業場"], answer: "常時10人以上の労働者を使用する事業場" },
+            { type: 'multiple-choice', question: "労働基準法上の「労働者」に該当しない可能性が最も高いのは誰か。", options: ["会社の取締役だが、従業員としての職務も兼務している者", "個人事業主として、特定の会社と業務委託契約を結んでいる者", "アルバイトとして、コンビニエンスストアで働いている学生", "派遣会社に登録し、派遣先企業で働いている者"], answer: "個人事業主として、特定の会社と業務委託契約を結んでいる者" },
+            { type: 'multiple-choice', question: "労働基準法第34条の休憩時間の一斉付与の原則の例外が認められている業種はどれか。", options: ["製造業", "運輸交通業", "建設業", "金融業"], answer: "運輸交通業" },
+            { type: 'fill-in-the-blank', question: "時間外労働の上限は原則として月45時間、年360時間だが、臨時的な特別な事情がある場合に＿付きの36協定を締結すれば、これを超えて労働させることが可能になる。", keywords: ["特別条項"] },
+            { type: 'multiple-choice', question: "労働安全衛生法は、もともとどの法律から分離独立して制定されたか。", options: ["労働組合法", "労働基準法", "労働契約法", "最低賃金法"], answer: "労働基準法" },
+            { type: 'multiple-choice', question: "労働基準法に違反する労働契約の効力はどうなるか。", options: ["契約全体が無効となる。", "その部分について無効となり、無効となった部分は労働基準法の定める基準による。", "当事者間の合意なので、そのまま有効である。", "罰則はあるが、契約自体は有効である。"], answer: "その部分について無効となり、無効となった部分は労働基準法の定める基準による。" },
+            { type: 'multiple-choice', question: "使用者が、労働者の貯蓄金をその委託を受けて管理する場合（社内預金）、必ず行わなければならないことはどれか。", options: ["高い利率を保証すること", "労働者の過半数代表者との書面による協定を締結すること", "預かった貯蓄金を会社の運転資金として利用すること", "労働者が請求すればいつでも返還できるが、事前の届出を義務付けること"], answer: "労働者の過半数代表者との書面による協定を締結すること" },
+            { type: 'multiple-choice', question: "「1日8時間、週40時間」の法定労働時間が適用されない労働者はどれか。", options: ["農業、畜産業、水産業に従事する労働者", "医師", "トラックの運転手", "IT企業のプログラマー"], answer: "農業、畜産業、水産業に従事する労働者" },
+            { type: 'multiple-choice', question: "労働基準法上の「賃金」に含まれないものはどれか。", options: ["退職手当", "結婚祝金", "ストックオプション", "家族手当"], answer: "結婚祝金" },
+            { type: 'multiple-choice', question: "年次有給休暇の時間単位での取得に関する記述として、正しいものはどれか。", options: ["労働者が希望すれば、使用者は必ず時間単位での取得を認めなければならない。", "労使協定を結ぶことで、年5日の範囲内で時間単位の取得が可能になる。", "時間単位で取得できるのは、前年度からの繰越分のみである。", "計画的付与の対象となった有給休暇も、時間単位で取得できる。"], answer: "労使協定を結ぶことで、年5日の範囲内で時間単位の取得が可能になる。" },
+            { type: 'fill-in-the-blank', question: "労働基準監督官は、法違反の使用者をその場で逮捕する権限は持たないが、重大な法違反について＿としての職務を行うことがある。", keywords: ["司法警察員"] },
+            { type: 'multiple-choice', question: "労働者が、使用者の安全配慮義務違反によって精神疾患を発症したと主張している。この問題は、主にどの法律分野で争われることになるか。", options: ["労働基準法のみ", "労働基準法、労働契約法、民法（不法行為）", "刑法のみ", "独占禁止法のみ"], answer: "労働基準法、労働契約法、民法（不法行為）" }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizContainer = document.getElementById('quiz-container');
+            quizData.forEach((q, index) => {
+                let content = `
+                    <div id="question-block-${index}" class="bg-white p-6 rounded-lg shadow-md border-2 border-transparent">
+                        <p class="font-bold text-lg mb-4">問題 ${index + 1}: ${q.question}</p>
+                `;
+                
+                if (q.type === 'multiple-choice') {
+                    content += '<div class="space-y-2">';
+                    q.options.forEach((option, i) => {
+                        content += `
+                            <label class="flex items-center p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+                                <input type="radio" name="question-${index}" value="${option}" class="mr-3">
+                                <span>${option}</span>
+                            </label>
+                        `;
+                    });
+                    content += '</div>';
+                } else { // fill-in-the-blank
+                    content += `
+                        <input type="text" id="answer-input-${index}" class="mt-2 p-2 border border-gray-300 rounded-md w-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                    `;
+                }
+
+                content += `<div id="correct-answer-${index}" class="mt-4"></div></div>`;
+                quizContainer.innerHTML += content;
+            });
+
+            document.getElementById('submit-btn').addEventListener('click', () => {
+                let score = 0;
+                quizData.forEach((q, index) => {
+                    const questionBlock = document.getElementById(`question-block-${index}`);
+                    const correctAnswerDiv = document.getElementById(`correct-answer-${index}`);
+                    let isCorrect = false;
+
+                    if (q.type === 'multiple-choice') {
+                        const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+                        if (selected && selected.value === q.answer) {
+                            isCorrect = true;
+                        }
+                        correctAnswerDiv.innerHTML = `<p class="font-bold text-green-700">正解: ${q.answer}</p>`;
+                    } else { // fill-in-the-blank
+                        const userInput = document.getElementById(`answer-input-${index}`).value;
+                        if (userInput && q.keywords.some(keyword => userInput.includes(keyword))) {
+                            isCorrect = true;
+                        }
+                        correctAnswerDiv.innerHTML = `<p class="font-bold text-green-700">正解キーワード: ${q.keywords.join(', ')}</p>`;
+                    }
+
+                    questionBlock.classList.remove('correct', 'incorrect');
+                    if (isCorrect) {
+                        score++;
+                        questionBlock.classList.add('correct');
+                    } else {
+                        questionBlock.classList.add('incorrect');
+                    }
+                });
+
+                const scoreDisplay = document.getElementById('score-display');
+                scoreDisplay.querySelector('h2').textContent = `あなたのスコア: ${score} / ${quizData.length} 点`;
+                scoreDisplay.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            });
+        });
+    </script>
+</body>
+</html>

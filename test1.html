@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実力テスト 第1回 - 労働基準法</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .correct { border-color: #28a745 !important; }
+        .incorrect { border-color: #dc3545 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-6 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800">実力テスト 第1回</h1>
+        </header>
+
+        <div id="score-display" class="hidden text-center mb-8 bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-indigo-600"></h2>
+        </div>
+
+        <main id="quiz-container" class="space-y-6">
+            <!-- Quiz questions will be injected here -->
+        </main>
+        
+        <div class="mt-10 text-center">
+            <button id="submit-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors">
+                採点する
+            </button>
+        </div>
+
+        <footer class="mt-12 text-center">
+            <a href="index.html" class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                トップページに戻る
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            { type: 'multiple-choice', question: "労働契約の締結に際し、使用者が労働者に対して明示しなければならない労働条件のうち、必ずしも書面で明示する必要がないものはどれか。", options: ["労働契約の期間に関する事項", "昇給に関する事項", "就業の場所及び従事すべき業務に関する事項", "退職に関する事項（解雇の事由を含む）"], answer: "昇給に関する事項" },
+            { type: 'multiple-choice', question: "労働者名簿に記入が義務付けられていない情報はどれか。", options: ["従事する業務の種類", "性別", "最終学歴", "家族構成"], answer: "家族構成" },
+            { type: 'fill-in-the-blank', question: "満18歳未満の者の労働時間について、原則として、深夜業（午後＿時から午前＿時）をさせることはできない。", keywords: ["10", "十", "22", "二十二", "5", "五"] },
+            { type: 'multiple-choice', question: "労働時間8時間、休憩時間1時間の場合、労働基準法上の拘束時間は何時間か。", options: ["8時間", "9時間", "7時間", "10時間"], answer: "9時間" },
+            { type: 'multiple-choice', question: "賃金に関する記述として、労働基準法上、正しいものはどれか。", options: ["賃金は、労働者の同意があれば、小切手で支払うことができる。", "労働者が遅刻した場合、その時間分の賃金をカットするほか、ペナルティとして罰金を賃金から差し引くことができる。", "ボーナスや賞与は、毎月1回以上支払う原則の例外である。", "最低賃金額未満の賃金契約は、その部分について無効となり、契約全体が無効となる。"], answer: "ボーナスや賞与は、毎月1回以上支払う原則の例外である。" },
+            { type: 'fill-in-the-blank', question: "労働者を解雇する場合、予告期間が30日に満たない日数分、つまり「30日 - 予告した日数」分の＿を支払う義務がある。", keywords: ["解雇予告手当", "平均賃金"] },
+            { type: 'multiple-choice', question: "労働者が業務上の負傷で療養開始後3年を経過しても治らず、使用者が打切補償を支払った場合、その後の労働契約はどうなるか。", options: ["自動的に継続される。", "使用者は労働契約を解雇（かいこ）することができるようになる。", "労働者は必ず退職しなければならない。", "労働者は障害補償も併せて請求できる。"], answer: "使用者は労働契約を解雇（かいこ）することができるようになる。" },
+            { type: 'multiple-choice', question: "「1年以内に自己都合で退職した場合は、研修費用として30万円を全額返還する」という契約は、どの法律の規定に抵触する可能性が最も高いか。", options: ["男女同一賃金の原則", "解雇の予告", "賠償予定の禁止", "休業手当"], answer: "賠償予定の禁止" },
+            { type: 'multiple-choice', question: "1日の労働時間が10時間、休憩が1時間の場合、割増賃金の対象となる時間外労働は何時間か。", options: ["0時間", "1時間", "2時間", "3時間"], answer: "2時間" },
+            { type: 'multiple-choice', question: "使用者が、労働者に対して「従事すべき業務に関する事項」を明示したが、実際の業務が全く異なっていた。この場合、労働者に認められていない権利はどれか。", options: ["即時に労働契約を解除する権利", "契約解除の日から14日以内に帰郷するための旅費を使用者に請求する権利", "労働基準監督署に申告する権利", "使用者に対して罰金を科す権利"], answer: "使用者に対して罰金を科す権利" },
+            { type: 'multiple-choice', question: "労働基準法上の労働時間に含まれる時間はどれか。", options: ["使用者の指示により、業務に必要な学習・研修を行っている時間", "昼休み中に電話番をしているが、実際に電話が鳴らなかった時間", "通勤にかかる時間", "業務終了後、任意参加の飲み会に参加している時間"], answer: "使用者の指示により、業務に必要な学習・研修を行っている時間" },
+            { type: 'fill-in-the-blank', question: "年次有給休暇は、勤続＿年＿ヶ月以上で、付与日数は最大の20日に達する。", keywords: ["6", "六", "六箇", "六カ"] },
+            { type: 'multiple-choice', question: "使用者が、労働者の過半数を代表する者との書面による協定（労使協定）を結ぶことで可能になることはどれか。", options: ["賃金の一部を控除して支払うこと（税金や社会保険料を除く）", "労働者を解雇すること", "最低賃金を下回る賃金で雇用すること", "年次有給休暇を与えないこと"], answer: "賃金の一部を控除して支払うこと（税金や社会保険料を除く）" },
+            { type: 'multiple-choice', question: "解雇が制限される期間として、労働基準法に定められていないものはどれか。", options: ["業務上の負傷又は疾病にかかり療養のために休業する期間及びその後30日間", "産前産後の女性が休業する期間及びその後30日間", "労働者が労働組合の組合員であることを理由とする解雇", "労働者が育児休業を申し出た、または取得した期間"], answer: "労働者が育児休業を申し出た、または取得した期間" },
+            { type: 'multiple-choice', question: "労働者が業務上の負傷について、使用者からではなく第三者から損害賠償を受けた場合、使用者の補償責任はどうなるか。", options: ["使用者の補償責任は、一切なくならない。", "使用者は、その賠償額の限度で補償の責任を免れる。", "使用者の補償責任は、賠償額の半額だけ免れる。", "使用者は、第三者に対して求償することができる。"], answer: "使用者は、その賠償額の限度で補償の責任を免れる。" },
+            { type: 'multiple-choice', question: "労働基準法が適用されない労働者は、次のうちどれか。", options: ["同居の親族のみを使用する事業の労働者", "パートタイム労働者", "外国籍の労働者", "公務員"], answer: "同居の親族のみを使用する事業の労働者" },
+            { type: 'fill-in-the-blank', question: "満15歳に達した日以後の最初の3月31日が終了するまでの児童を例外的に使用できるのは、映画の製作又は＿の事業で、行政官庁の許可を得た場合などである。", keywords: ["演劇"] },
+            { type: 'multiple-choice', question: "休憩時間の与え方に関する原則として、誤っているものはどれか。", options: ["労働時間の途中に与えなければならない。", "一斉に与えなければならない。", "自由に利用させなければならない。", "分割して与えなければならない。"], answer: "分割して与えなければならない。" },
+            { type: 'multiple-choice', question: "使用者の責に帰すべき事由による休業の場合、休業手当の支払いが不要となるケースはどれか。", options: ["原材料の不足により、工場が操業停止になった場合", "親会社の経営難により、仕事の供給が停止した場合", "地震や台風など、不可抗力による事業場の被災で休業した場合", "機械の検査や修理のために、計画的に休業した場合"], answer: "地震や台風など、不可抗力による事業場の被災で休業した場合" },
+            { type: 'multiple-choice', question: "労働者が退職する際に、使用期間、業務の種類、地位、賃金又は退職の事由について証明書を請求した場合、使用者はどうしなければならないか。", options: ["遅滞なく交付しなければならない。", "労働者が請求しない事項も記載して交付する。", "交付する義務はない。", "退職から2年以内であれば交付する。"], answer: "遅滞なく交付しなければならない。" }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizContainer = document.getElementById('quiz-container');
+            quizData.forEach((q, index) => {
+                let content = `
+                    <div id="question-block-${index}" class="bg-white p-6 rounded-lg shadow-md border-2 border-transparent">
+                        <p class="font-bold text-lg mb-4">問題 ${index + 1}: ${q.question}</p>
+                `;
+                
+                if (q.type === 'multiple-choice') {
+                    content += '<div class="space-y-2">';
+                    q.options.forEach((option, i) => {
+                        content += `
+                            <label class="flex items-center p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+                                <input type="radio" name="question-${index}" value="${option}" class="mr-3">
+                                <span>${option}</span>
+                            </label>
+                        `;
+                    });
+                    content += '</div>';
+                } else { // fill-in-the-blank
+                    content += `
+                        <input type="text" id="answer-input-${index}" class="mt-2 p-2 border border-gray-300 rounded-md w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    `;
+                }
+
+                content += `<div id="correct-answer-${index}" class="mt-4"></div></div>`;
+                quizContainer.innerHTML += content;
+            });
+
+            document.getElementById('submit-btn').addEventListener('click', () => {
+                let score = 0;
+                quizData.forEach((q, index) => {
+                    const questionBlock = document.getElementById(`question-block-${index}`);
+                    const correctAnswerDiv = document.getElementById(`correct-answer-${index}`);
+                    let isCorrect = false;
+
+                    if (q.type === 'multiple-choice') {
+                        const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+                        if (selected && selected.value === q.answer) {
+                            isCorrect = true;
+                        }
+                        correctAnswerDiv.innerHTML = `<p class="font-bold text-green-700">正解: ${q.answer}</p>`;
+                    } else { // fill-in-the-blank
+                        const userInput = document.getElementById(`answer-input-${index}`).value;
+                        if (userInput && q.keywords.some(keyword => userInput.includes(keyword))) {
+                            isCorrect = true;
+                        }
+                        correctAnswerDiv.innerHTML = `<p class="font-bold text-green-700">正解キーワード: ${q.keywords.join(', ')}</p>`;
+                    }
+
+                    questionBlock.classList.remove('correct', 'incorrect');
+                    if (isCorrect) {
+                        score++;
+                        questionBlock.classList.add('correct');
+                    } else {
+                        questionBlock.classList.add('incorrect');
+                    }
+                });
+
+                const scoreDisplay = document.getElementById('score-display');
+                scoreDisplay.querySelector('h2').textContent = `あなたのスコア: ${score} / ${quizData.length} 点`;
+                scoreDisplay.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            });
+        });
+    </script>
+</body>
+</html>
